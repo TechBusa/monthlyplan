@@ -1,0 +1,1251 @@
+﻿<!DOCTYPE html>
+<html lang="en" class="antialiased">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise Growth Dashboard</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Chart.js for Data Visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        dark: {
+                            900: '#0b0f19',
+                            800: '#151e32',
+                            700: '#1f2d48',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0b0f19;
+            color: #f8fafc;
+            background-image: radial-gradient(circle at 15% 50%, rgba(59, 130, 246, 0.08), transparent 25%), radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.08), transparent 25%);
+            background-attachment: fixed;
+        }
+
+        /* Premium Glassmorphism */
+        .glass-panel {
+            background: rgba(21, 30, 50, 0.6);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 4px 24px -1px rgba(0, 0, 0, 0.2);
+        }
+
+        .glass-card {
+            background: linear-gradient(180deg, rgba(31, 45, 72, 0.4) 0%, rgba(21, 30, 50, 0.4) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+            .glass-card:hover {
+                transform: translateY(-3px);
+                border-color: rgba(255, 255, 255, 0.15);
+                box-shadow: 0 10px 40px -10px rgba(0,0,0,0.5);
+            }
+
+        /* Checkbox Styling */
+        .task-checkbox:checked + div {
+            text-decoration: line-through;
+            color: #64748b;
+        }
+
+        /* Range Slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+
+            input[type=range]::-webkit-slider-thumb {
+                -webkit-appearance: none;
+                height: 20px;
+                width: 20px;
+                border-radius: 50%;
+                background: #ffffff;
+                cursor: pointer;
+                margin-top: -8px;
+                box-shadow: 0 0 10px rgba(0,0,0,0.5);
+            }
+
+            input[type=range]::-webkit-slider-runnable-track {
+                width: 100%;
+                height: 6px;
+                cursor: pointer;
+                background: #1f2d48;
+                border-radius: 4px;
+            }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 10px;
+        }
+
+            ::-webkit-scrollbar-thumb:hover {
+                background: #475569;
+            }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+            .tab-content.active {
+                display: block;
+                animation: fadeIn 0.4s ease-out forwards;
+            }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden text-slate-200">
+
+    <!-- Sidebar -->
+    <aside class="w-72 glass-panel border-r border-white/5 flex flex-col hidden lg:flex shrink-0 z-30 relative">
+        <div class="p-6 border-b border-white/5 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                    <i data-lucide="command" class="w-5 h-5 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight tracking-tight text-white">Nexus Hub</h1>
+                    <p class="text-[10px] uppercase tracking-widest text-slate-400 font-semibold">Growth OS</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="p-4 flex-1 overflow-y-auto">
+            <div class="mb-8">
+                <h2 class="text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-3 px-3">Active Portfolios</h2>
+                <div id="portfolio-list" class="space-y-2 mb-3">
+                    <!-- Portfolios dynamically injected here via JS -->
+                </div>
+
+                <!-- Add Project Button -->
+                <button onclick="openAddProjectModal()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-dashed border-white/20 text-slate-400 hover:text-white hover:bg-white/5 transition-all text-xs font-bold uppercase tracking-widest group">
+                    <i data-lucide="plus" class="w-4 h-4 group-hover:scale-110 transition-transform"></i> Add Project
+                </button>
+            </div>
+
+            <div>
+                <h2 class="text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-3 px-3">Dashboard Views</h2>
+                <nav class="space-y-1">
+                    <button onclick="switchTab('overview')" id="tab-btn-overview" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg bg-white/5 text-white transition-colors">
+                        <i data-lucide="layout-dashboard" class="w-4 h-4 text-indigo-400"></i> Strategy Overview
+                    </button>
+                    <button onclick="switchTab('analytics')" id="tab-btn-analytics" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-slate-400 hover:bg-white/5 hover:text-white transition-colors">
+                        <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Live Analytics
+                    </button>
+                    <button onclick="switchTab('crm')" id="tab-btn-crm" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-slate-400 hover:bg-white/5 hover:text-white transition-colors">
+                        <i data-lucide="users" class="w-4 h-4"></i> CRM & Pipeline
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col h-screen overflow-hidden relative">
+
+        <!-- Top Navbar -->
+        <header class="glass-panel border-b border-white/5 px-6 py-4 flex items-center justify-between z-20">
+            <div class="flex items-center gap-4">
+                <button class="lg:hidden text-slate-400 hover:text-white"><i data-lucide="menu" class="w-6 h-6"></i></button>
+                <div class="hidden sm:flex items-center gap-2 text-sm text-slate-400">
+                    <span>Portfolios</span>
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    <span id="breadcrumb-title" class="text-white font-medium">Dube Developers</span>
+                </div>
+                <!-- Mobile Dropdown -->
+                <select id="mobile-nav" onchange="switchBusiness(this.value)" class="lg:hidden bg-dark-800 border border-white/10 rounded-lg text-sm px-3 py-2 text-white outline-none">
+                    <!-- Options dynamically injected here via JS -->
+                </select>
+            </div>
+            <div class="flex items-center gap-4">
+                <button class="lg:hidden w-9 h-9 rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center" onclick="openAddProjectModal()">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                </button>
+                <div class="hidden sm:flex items-center gap-3 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-bold mr-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Systems Online
+                </div>
+                <button class="w-9 h-9 rounded-full bg-dark-800 border border-white/10 flex items-center justify-center hover:bg-white/10 transition-colors relative">
+                    <i data-lucide="bell" class="w-4 h-4 text-slate-300"></i>
+                    <span class="absolute top-0 right-0 w-2.5 h-2.5 bg-rose-500 rounded-full border-2 border-dark-900"></span>
+                </button>
+                <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-indigo-500 to-emerald-500 p-0.5 cursor-pointer">
+                    <div class="w-full h-full bg-dark-900 rounded-full flex items-center justify-center border border-dark-900">
+                        <img src="https://ui-avatars.com/api/?name=Busani+and+Ayos&background=random" alt="Busani & Ayos" class="w-full h-full rounded-full object-cover">
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Content Area -->
+        <div class="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 relative z-10 scroll-smooth">
+            <div class="max-w-[1400px] mx-auto space-y-6">
+
+                <!-- Global Header -->
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-2 fade-in">
+                    <div>
+                        <div id="biz-category" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest mb-3 border"></div>
+                        <h2 id="biz-title" class="text-3xl md:text-4xl font-extrabold text-white tracking-tight">Loading...</h2>
+                        <p id="biz-subtitle" class="text-slate-400 mt-2 text-base">Loading...</p>
+                    </div>
+                    <div class="flex gap-3">
+                        <button onclick="launchCampaign()" class="px-5 py-2.5 rounded-xl bg-white text-dark-900 text-sm font-bold hover:bg-slate-200 transition-colors flex items-center gap-2 shadow-lg shadow-white/10 active:scale-95">
+                            <i data-lucide="rocket" class="w-4 h-4"></i> Launch Campaign
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 4 KPI Cards (Global) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 fade-in" style="animation-delay: 0.1s;">
+                    <div class="glass-card rounded-2xl p-5 relative overflow-hidden">
+                        <div class="absolute top-0 right-0 p-4 opacity-10"><i data-lucide="crosshair" class="w-16 h-16"></i></div>
+                        <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Mo. Marketing Budget</h3>
+                        <div id="kpi-budget" class="text-2xl font-black text-white mb-2">R0</div>
+                        <div class="text-xs text-emerald-400 flex items-center gap-1 bg-emerald-400/10 w-fit px-2 py-0.5 rounded-md">
+                            <i data-lucide="trending-up" class="w-3 h-3"></i> Recommended Base
+                        </div>
+                    </div>
+                    <div class="glass-card rounded-2xl p-5 relative overflow-hidden">
+                        <div class="absolute top-0 right-0 p-4 opacity-10"><i data-lucide="gem" class="w-16 h-16"></i></div>
+                        <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Est. Lifetime Value (LTV)</h3>
+                        <div id="kpi-ltv" class="text-2xl font-black text-white mb-2">R0</div>
+                        <div class="text-xs text-blue-400 flex items-center gap-1 bg-blue-400/10 w-fit px-2 py-0.5 rounded-md">
+                            <i data-lucide="refresh-cw" class="w-3 h-3"></i> High Retention Goal
+                        </div>
+                    </div>
+                    <div class="glass-card rounded-2xl p-5 relative overflow-hidden">
+                        <div class="absolute top-0 right-0 p-4 opacity-10"><i data-lucide="users" class="w-16 h-16"></i></div>
+                        <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Primary Persona</h3>
+                        <div id="kpi-persona" class="text-xl font-bold text-white mb-2 mt-1 truncate">Loading...</div>
+                        <div class="text-xs text-purple-400 flex items-center gap-1 bg-purple-400/10 w-fit px-2 py-0.5 rounded-md">
+                            <i data-lucide="target" class="w-3 h-3"></i> Core Decision Maker
+                        </div>
+                    </div>
+                    <div class="glass-card rounded-2xl p-5 relative overflow-hidden">
+                        <div class="absolute top-0 right-0 p-4 opacity-10"><i data-lucide="radio" class="w-16 h-16"></i></div>
+                        <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Acquisition Channel</h3>
+                        <div id="kpi-channel" class="text-xl font-bold text-white mb-2 mt-1 truncate">Loading...</div>
+                        <div class="text-xs text-orange-400 flex items-center gap-1 bg-orange-400/10 w-fit px-2 py-0.5 rounded-md">
+                            <i data-lucide="zap" class="w-3 h-3"></i> Highest Conv. Rate
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== TAB 1: OVERVIEW ==================== -->
+                <div id="tab-overview" class="tab-content active space-y-6 pt-4">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Growth Chart -->
+                        <div class="lg:col-span-2 glass-panel rounded-2xl p-6 border border-white/5 flex flex-col">
+                            <div class="flex items-center justify-between mb-6">
+                                <div>
+                                    <h3 class="text-lg font-bold text-white">6-Month Growth Projection</h3>
+                                    <p id="chart-subtitle" class="text-sm text-slate-400">Cumulative Leads Generated</p>
+                                </div>
+                                <div class="p-2 rounded-lg bg-white/5 border border-white/10">
+                                    <i data-lucide="bar-chart-2" class="w-5 h-5 text-slate-300"></i>
+                                </div>
+                            </div>
+                            <div class="flex-1 relative min-h-[250px] w-full">
+                                <canvas id="growthChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Action Plan -->
+                        <div class="glass-panel rounded-2xl p-6 border border-white/5 flex flex-col">
+                            <div class="flex items-center justify-between mb-6">
+                                <h3 class="text-lg font-bold text-white">Action Roadmap</h3>
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-400 text-xs font-bold border border-rose-500/20">Saved <i data-lucide="save" class="w-3 h-3 inline"></i></span>
+                                </div>
+                            </div>
+                            <div id="action-plan" class="space-y-3 flex-1 overflow-y-auto pr-2 mb-4">
+                                <!-- JS Injected Checklist -->
+                            </div>
+                            <button onclick="openAddItemModal('actionPlan')" class="w-full py-2.5 rounded-xl border border-dashed border-white/20 text-slate-400 hover:text-white hover:bg-white/5 transition-all text-sm font-bold flex items-center justify-center gap-2 mt-auto">
+                                <i data-lucide="plus" class="w-4 h-4"></i> Add Task
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Strategy Grid: Interaction & Advertising -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="glass-card rounded-2xl p-6 flex flex-col">
+                            <div class="flex items-center justify-between mb-6 border-b border-white/5 pb-4">
+                                <div class="flex items-center gap-3">
+                                    <div id="icon-interaction" class="p-2.5 rounded-xl bg-gradient-to-br shadow-lg">
+                                        <i data-lucide="message-square-plus" class="w-5 h-5 text-white"></i>
+                                    </div>
+                                    <h3 class="text-xl font-bold text-white">Customer Interaction Strategy</h3>
+                                </div>
+                            </div>
+                            <ul id="strategy-interaction" class="space-y-5 mb-6 flex-1"></ul>
+                            <button onclick="openAddItemModal('interaction')" class="w-full py-2.5 rounded-xl border border-dashed border-white/20 text-slate-400 hover:text-white hover:bg-white/5 transition-all text-sm font-bold flex items-center justify-center gap-2 mt-auto">
+                                <i data-lucide="plus" class="w-4 h-4"></i> Add Strategy
+                            </button>
+                        </div>
+
+                        <div class="glass-card rounded-2xl p-6 flex flex-col">
+                            <div class="flex items-center justify-between mb-6 border-b border-white/5 pb-4">
+                                <div class="flex items-center gap-3">
+                                    <div id="icon-ads" class="p-2.5 rounded-xl bg-gradient-to-br shadow-lg">
+                                        <i data-lucide="megaphone" class="w-5 h-5 text-white"></i>
+                                    </div>
+                                    <h3 class="text-xl font-bold text-white">Advertising & Traffic Strategy</h3>
+                                </div>
+                            </div>
+                            <ul id="strategy-ads" class="space-y-5 mb-6 flex-1"></ul>
+                            <button onclick="openAddItemModal('ads')" class="w-full py-2.5 rounded-xl border border-dashed border-white/20 text-slate-400 hover:text-white hover:bg-white/5 transition-all text-sm font-bold flex items-center justify-center gap-2 mt-auto">
+                                <i data-lucide="plus" class="w-4 h-4"></i> Add Ad Strategy
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Proposal Generator Section -->
+                    <div class="glass-panel rounded-2xl overflow-hidden border border-white/10">
+                        <div class="border-b border-white/10 p-5 flex flex-col sm:flex-row sm:items-center justify-between bg-dark-800/50 gap-4">
+                            <div class="flex items-center gap-3">
+                                <div class="p-2.5 rounded-xl bg-white/5 text-slate-300 border border-white/5">
+                                    <i data-lucide="mail-open" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-bold text-white">Cold Outreach Proposal</h3>
+                                    <p class="text-xs text-slate-400">Edit below to customize. Saves automatically.</p>
+                                </div>
+                            </div>
+                            <button onclick="copyEmail()" class="text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white px-5 py-2.5 rounded-xl transition-colors flex items-center gap-2 shadow-lg shadow-indigo-600/20">
+                                <i data-lucide="copy" class="w-4 h-4"></i> <span id="copy-text">Copy to Clipboard</span>
+                            </button>
+                        </div>
+                        <div class="p-0 relative group">
+                            <textarea id="email-template" oninput="updateEmailTemplate(this.value)" class="w-full h-72 bg-dark-900/80 text-slate-300 p-6 sm:p-8 focus:outline-none resize-none font-mono text-sm leading-relaxed transition-colors group-hover:bg-dark-900" spellcheck="false"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== TAB 2: ANALYTICS & SIMULATOR ==================== -->
+                <div id="tab-analytics" class="tab-content space-y-6 pt-4">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- ROI Simulator -->
+                        <div class="glass-panel rounded-2xl p-6 lg:p-8 border border-emerald-500/20 relative overflow-hidden">
+                            <div class="absolute top-0 right-0 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl -mr-20 -mt-20"></div>
+
+                            <h3 class="text-2xl font-bold text-white mb-2 relative z-10">Growth ROI Simulator</h3>
+                            <p class="text-slate-400 mb-8 relative z-10">Adjust your monthly ad spend to forecast pipeline value.</p>
+
+                            <div class="relative z-10">
+                                <div class="flex justify-between text-sm font-bold text-slate-300 mb-4">
+                                    <span>Monthly Spend</span>
+                                    <span id="sim-spend-display" class="text-emerald-400 text-lg">R15,000</span>
+                                </div>
+                                <input type="range" id="sim-slider" min="5000" max="100000" step="1000" value="15000" oninput="calculateROI()" class="w-full mb-8">
+
+                                <div class="grid grid-cols-3 gap-4 border-t border-white/10 pt-6">
+                                    <div>
+                                        <div class="text-xs text-slate-500 uppercase font-bold mb-1">Est. Leads</div>
+                                        <div id="sim-leads" class="text-2xl font-black text-white">45</div>
+                                    </div>
+                                    <div>
+                                        <div class="text-xs text-slate-500 uppercase font-bold mb-1">Est. Clients</div>
+                                        <div id="sim-clients" class="text-2xl font-black text-white">4</div>
+                                    </div>
+                                    <div>
+                                        <div class="text-xs text-emerald-500 uppercase font-bold mb-1">Pipeline ROI</div>
+                                        <div id="sim-roi" class="text-2xl font-black text-emerald-400">R600k</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Active Campaigns -->
+                        <div class="glass-card rounded-2xl p-6 overflow-hidden flex flex-col">
+                            <div class="flex items-center justify-between mb-6">
+                                <h3 class="text-lg font-bold text-white">Live Ad Campaigns</h3>
+                                <div class="flex items-center gap-3">
+                                    <button class="text-xs font-semibold text-indigo-400 hover:text-indigo-300">View All</button>
+                                </div>
+                            </div>
+                            <div class="overflow-x-auto mb-4">
+                                <table class="w-full text-left text-sm">
+                                    <thead class="text-xs text-slate-500 uppercase border-b border-white/10">
+                                        <tr>
+                                            <th class="pb-3 font-semibold">Campaign Name</th>
+                                            <th class="pb-3 font-semibold">Spend</th>
+                                            <th class="pb-3 font-semibold">CPA</th>
+                                            <th class="pb-3 font-semibold">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="campaign-table-body" class="divide-y divide-white/5">
+                                        <!-- Injected via JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            <button onclick="openAddItemModal('campaigns')" class="w-full py-2.5 rounded-xl border border-dashed border-white/20 text-slate-400 hover:text-white hover:bg-white/5 transition-all text-sm font-bold flex items-center justify-center gap-2 mt-auto">
+                                <i data-lucide="plus" class="w-4 h-4"></i> Add Campaign
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== TAB 3: CRM PIPELINE ==================== -->
+                <div id="tab-crm" class="tab-content space-y-6 pt-4">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+                        <!-- Sales Funnel -->
+                        <div class="glass-panel rounded-2xl p-6 border border-white/5">
+                            <h3 class="text-lg font-bold text-white mb-6">Sales Pipeline (Last 30 Days)</h3>
+                            <div id="funnel-container" class="space-y-3">
+                                <!-- Injected via JS -->
+                            </div>
+                        </div>
+
+                        <!-- Activity Feed -->
+                        <div class="lg:col-span-2 glass-card rounded-2xl p-6 flex flex-col h-[500px]">
+                            <div class="flex items-center justify-between mb-6 border-b border-white/5 pb-4">
+                                <h3 class="text-lg font-bold text-white">Live Activity Feed</h3>
+                                <div class="flex items-center gap-3">
+                                    <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400">
+                                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Live updating
+                                    </div>
+                                    <button onclick="openAddItemModal('activity')" class="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 transition-colors" title="Log CRM Activity">
+                                        <i data-lucide="plus" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="flex-1 overflow-y-auto pr-2 space-y-6 relative before:absolute before:inset-0 before:ml-5 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-slate-700 before:to-transparent" id="activity-feed">
+                                <!-- Injected via JS -->
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Launch Campaign Modal -->
+    <div id="launch-modal" class="fixed inset-0 z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300">
+        <div class="absolute inset-0 bg-dark-900/80 backdrop-blur-sm" onclick="closeLaunchModal()"></div>
+        <div class="glass-panel w-full max-w-md rounded-2xl p-8 relative z-10 transform scale-95 transition-all duration-300" id="launch-modal-content">
+            <div class="text-center space-y-4">
+                <div id="launch-icon-container" class="w-16 h-16 rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center mx-auto mb-4 transition-colors duration-300">
+                    <i data-lucide="rocket" class="w-8 h-8"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-white" id="launch-title">Initiating Launch...</h3>
+                <p class="text-sm text-slate-400 min-h-[40px]" id="launch-status">Preparing campaign data...</p>
+
+                <!-- Progress Bar -->
+                <div class="w-full bg-dark-800 rounded-full h-2 mt-6 border border-white/5 overflow-hidden">
+                    <div id="launch-progress" class="bg-indigo-500 h-2 rounded-full transition-all duration-[800ms] ease-out w-0"></div>
+                </div>
+
+                <button id="launch-close-btn" onclick="closeLaunchModal()" class="hidden mt-6 w-full py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold transition-colors active:scale-95">
+                    Return to Dashboard
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Project Modal -->
+    <div id="add-project-modal" class="fixed inset-0 z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300">
+        <div class="absolute inset-0 bg-dark-900/80 backdrop-blur-sm" onclick="closeAddProjectModal()"></div>
+        <div class="glass-panel w-full max-w-md rounded-2xl p-8 relative z-10 transform scale-95 transition-all duration-300" id="add-project-content">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-2xl font-bold text-white">Add New Project</h3>
+                <button onclick="closeAddProjectModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="saveNewProject(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-bold text-slate-400 mb-1">Project/Company Name</label>
+                    <input type="text" id="new-proj-name" required placeholder="e.g. Acme Corp" class="w-full bg-dark-900 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-indigo-500 transition-colors">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-slate-400 mb-1">Industry / Category</label>
+                    <input type="text" id="new-proj-cat" required placeholder="e.g. SaaS & Fintech" class="w-full bg-dark-900 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-indigo-500 transition-colors">
+                </div>
+                <button type="submit" class="w-full mt-4 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold transition-colors active:scale-95 shadow-lg shadow-indigo-500/20">
+                    Create Portfolio
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Generic Add Item Modal (Deliverables, Strategies, Campaigns) -->
+    <div id="add-item-modal" class="fixed inset-0 z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300">
+        <div class="absolute inset-0 bg-dark-900/80 backdrop-blur-sm" onclick="closeAddItemModal()"></div>
+        <div class="glass-panel w-full max-w-md rounded-2xl p-8 relative z-10 transform scale-95 transition-all duration-300" id="add-item-content">
+            <div class="flex items-center justify-between mb-6">
+                <h3 id="add-item-modal-title" class="text-2xl font-bold text-white">Add Item</h3>
+                <button type="button" onclick="closeAddItemModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="add-item-form" onsubmit="saveNewItem(event)" class="space-y-4">
+                <input type="hidden" id="add-item-type">
+
+                <div id="add-item-title-container">
+                    <label id="add-item-title-label" class="block text-sm font-bold text-slate-400 mb-1">Title</label>
+                    <input type="text" id="add-item-title" required class="w-full bg-dark-900 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-indigo-500 transition-colors">
+                </div>
+
+                <div id="add-item-desc-container" class="hidden">
+                    <label class="block text-sm font-bold text-slate-400 mb-1">Description</label>
+                    <textarea id="add-item-desc" rows="3" class="w-full bg-dark-900 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-indigo-500 transition-colors"></textarea>
+                </div>
+
+                <div id="add-item-spend-container" class="hidden">
+                    <label class="block text-sm font-bold text-slate-400 mb-1">Spend (e.g. R5,000)</label>
+                    <input type="text" id="add-item-spend" class="w-full bg-dark-900 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-indigo-500 transition-colors">
+                </div>
+
+                <div id="add-item-cpa-container" class="hidden">
+                    <label class="block text-sm font-bold text-slate-400 mb-1">Target CPA (e.g. R250)</label>
+                    <input type="text" id="add-item-cpa" class="w-full bg-dark-900 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-indigo-500 transition-colors">
+                </div>
+
+                <button type="submit" class="w-full mt-4 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold transition-colors active:scale-95 shadow-lg shadow-indigo-500/20">
+                    Save to Portfolio
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Global State
+        let currentBizId = 'dube';
+        let growthChartInstance = null;
+
+        // Formatter for Currency
+        const formatter = new Intl.NumberFormat('en-ZA', { style: 'currency', currency: 'ZAR', maximumFractionDigits: 0 });
+
+        // Data Structure encompassing Overview, Analytics, and CRM details
+        const bizData = {
+            dube: {
+                title: "Dube Developers",
+                category: "Technology & Software",
+                subtitle: "B2B Custom Software & Web App Development",
+                icon: "code-2",
+                theme: {
+                    badgeBg: "bg-blue-500/10",
+                    badgeText: "text-blue-400",
+                    badgeBorder: "border-blue-500/20",
+                    iconInteractionBg: "from-blue-600 to-cyan-500",
+                    iconInteractionShadow: "shadow-blue-500/20",
+                    iconAdsBg: "from-indigo-600 to-purple-500",
+                    iconAdsShadow: "shadow-indigo-500/20",
+                    chartColor: "#3b82f6" // Blue
+                },
+                kpis: { budget: "R15,000", ltv: "R250k+", persona: "Founders & SEO Agencies", channel: "ABM & Partner Networks" },
+                calcConfig: { cpa: 500, closeRate: 0.1, ltvValue: 150000 },
+                chart: { label: "Retainer Contracts", labels: ['M1', 'M2', 'M3', 'M4', 'M5', 'M6'], data: [1, 3, 5, 9, 14, 22] },
+                actionPlan: [
+                    "Define a 'Productized' entry offer (e.g., R5,000 Tech Audit).",
+                    "Compile list of 50 local Marketing/SEO agencies to pitch White-label Dev.",
+                    "Build 2 highly-detailed 'ROI-focused' case studies.",
+                    "Set up LinkedIn Sales Navigator for Account-Based Marketing (ABM)."
+                ],
+                interaction: [
+                    { title: "Agency Partner Network (White-label)", desc: "Stop hunting single clients. Reach out to Design & Marketing agencies offering yourself as their white-label tech partner." },
+                    { title: "Productized Entry Offers", desc: "Don't pitch a R200k build on day one. Sell a 'System Architecture & Performance Audit' for R5k to build trust." },
+                    { title: "ROI-Focused Case Studies", desc: "Top agencies sell results. Shift all interactions to focus on metrics: 'We reduced platform load times by 60%'." }
+                ],
+                ads: [
+                    { title: "B2B Directory Sponsorships", desc: "Sponsor profiles on Clutch.co or local B2B directories where companies are actively searching for vetted agencies." },
+                    { title: "LinkedIn ABM", desc: "Extract a list of 200 ideal target companies. Use LinkedIn to serve ads *only* to their CTOs and Founders." },
+                    { title: "High-Intent Bottom Funnel Search", desc: "Only bid on transactional keywords like 'hire react.js agency South Africa'." }
+                ],
+                campaigns: [
+                    { name: "LinkedIn CTO ABM", spend: "R8,500", cpa: "R950", status: "Active", color: "text-emerald-400" },
+                    { name: "Google Search (Bottom Funnel)", spend: "R4,200", cpa: "R420", status: "Active", color: "text-emerald-400" },
+                    { name: "Clutch.co Sponsorship", spend: "R2,300", cpa: "R1150", status: "Learning", color: "text-amber-400" }
+                ],
+                funnel: [
+                    { stage: "Website Traffic", count: 2450, color: "bg-blue-500", width: "100%" },
+                    { stage: "Lead Captures", count: 112, color: "bg-indigo-500", width: "70%" },
+                    { stage: "Discovery Calls", count: 24, color: "bg-purple-500", width: "40%" },
+                    { stage: "Closed Deals", count: 4, color: "bg-emerald-500", width: "15%" }
+                ],
+                activities: [
+                    { time: "10 min ago", icon: "mail-open", text: "Tech Lead at FinCorp opened the API proposal.", color: "text-blue-400", bg: "bg-blue-500/20" },
+                    { time: "1 hour ago", icon: "calendar", text: "Discovery call booked via Calendly: Startup Founder.", color: "text-purple-400", bg: "bg-purple-500/20" },
+                    { time: "3 hours ago", icon: "mouse-pointer-click", text: "New inbound lead from Google Ads (Keyword: 'Custom CRM Dev').", color: "text-indigo-400", bg: "bg-indigo-500/20" },
+                    { time: "Yesterday", icon: "check-circle", text: "Retainer agreement signed with Digital Marketing Agency X.", color: "text-emerald-400", bg: "bg-emerald-500/20" }
+                ],
+                email: `Subject: Unlocking new revenue streams for [Agency Name] 🚀\n\nHi [Agency Owner],\n\nYour recent work for [Their Client] caught my eye—the UX/UI is world-class.\n\nHowever, I know that many top-tier creative agencies are forced to turn away lucrative, complex projects because they lack the in-house backend engineering team to execute them.\n\nThat’s where Dube Developers comes in. We act as your silent, white-label engineering arm. You keep the client relationship and the margins; we handle the heavy-lifting custom code, API integrations, and scalable architecture.\n\n✅ Zero payroll bloat\n✅ 100% white-labeled\n✅ Enterprise-grade security & scaling\n\nWould you be open to a 10-minute chat next Tuesday to discuss how we can help you say "Yes" to larger technical contracts in 2026?\n\nBest regards,\nBusani Dube\nFounder & Lead Engineer, Dube Developers\ndubedevelopers.co.za`
+            },
+            summit: {
+                title: "Summit & Sizzle",
+                category: "Corporate Events",
+                subtitle: "Team Building Hikes & Authentic Braai Experiences",
+                icon: "flame",
+                theme: {
+                    badgeBg: "bg-orange-500/10",
+                    badgeText: "text-orange-400",
+                    badgeBorder: "border-orange-500/20",
+                    iconInteractionBg: "from-orange-500 to-rose-500",
+                    iconInteractionShadow: "shadow-orange-500/20",
+                    iconAdsBg: "from-rose-500 to-pink-500",
+                    iconAdsShadow: "shadow-rose-500/20",
+                    chartColor: "#f97316" // Orange
+                },
+                kpis: { budget: "R8,000", ltv: "R45,000", persona: "Head of People & Culture", channel: "B2B Outbound + IG" },
+                calcConfig: { cpa: 150, closeRate: 0.15, ltvValue: 45000 },
+                chart: { label: "Group Bookings", labels: ['M1', 'M2', 'M3', 'M4', 'M5', 'M6'], data: [3, 8, 18, 35, 55, 80] },
+                actionPlan: [
+                    "Design tiered packages (Standard, Premium, Exec Retreat).",
+                    "Identify 10 local conference venues for partnership.",
+                    "Update website to highlight 'Burnout & Retention' ROI.",
+                    "Launch automated post-event review sequence."
+                ],
+                interaction: [
+                    { title: "Strategic Venue Partnerships", desc: "Partner with corporate conference centers and boutique hotels to become their 'Official Outdoor Excursion Partner'." },
+                    { title: "Sell 'Retention', Not Just Hikes", desc: "Position Summit & Sizzle to HR leaders as a solution to 'corporate burnout', not just a fun afternoon." },
+                    { title: "The 'Quarterly Contract' Upsell", desc: "Stop selling one-off functions. Offer a 'Quarterly Wellness Package' where teams come out 4 times a year." }
+                ],
+                ads: [
+                    { title: "LinkedIn Ads for HR", desc: "Run a campaign exclusively targeting 'Head of Culture' and 'HR Director' in Gauteng offering a free consultation." },
+                    { title: "Google Search (Corporate)", desc: "Target high-value terms like 'executive retreat venues Gauteng' and 'corporate wellness day ideas'." },
+                    { title: "UGC (User Generated Content) Ads", desc: "Amplify authentic videos of teams laughing and hiking. Corporate organizers want to see real people enjoying it." }
+                ],
+                campaigns: [
+                    { name: "IG Reels (Team FOMO)", spend: "R3,500", cpa: "R85", status: "Active", color: "text-emerald-400" },
+                    { name: "LinkedIn HR Retargeting", spend: "R2,500", cpa: "R320", status: "Active", color: "text-emerald-400" },
+                    { name: "Google Search (Year-End)", spend: "R2,000", cpa: "R210", status: "Paused", color: "text-slate-400" }
+                ],
+                funnel: [
+                    { stage: "Ad Impressions", count: 15400, color: "bg-orange-500", width: "100%" },
+                    { stage: "Landing Page Views", count: 850, color: "bg-rose-500", width: "60%" },
+                    { stage: "Brochure Downloads", count: 95, color: "bg-pink-500", width: "30%" },
+                    { stage: "Confirmed Bookings", count: 12, color: "bg-amber-500", width: "10%" }
+                ],
+                activities: [
+                    { time: "5 min ago", icon: "download", text: "HR Manager from Standard Bank downloaded the Premium Package PDF.", color: "text-orange-400", bg: "bg-orange-500/20" },
+                    { time: "2 hours ago", icon: "message-circle", text: "New WhatsApp Inquiry: Group of 45 for next month.", color: "text-emerald-400", bg: "bg-emerald-500/20" },
+                    { time: "Yesterday", icon: "star", text: "5-Star Google Review received from recent tech startup hike.", color: "text-amber-400", bg: "bg-amber-500/20" },
+                    { time: "2 Days ago", icon: "check-circle", text: "Quarterly wellness contract secured with Logistics Firm.", color: "text-rose-400", bg: "bg-rose-500/20" }
+                ],
+                email: `Subject: A team-building event your staff will actually want to attend 🥩🔥\n\nHi [HR Director],\n\nLet’s be honest: most corporate team-building events feel like an obligation. Employees dread the awkward icebreakers and sterile conference rooms.\n\nAt Summit & Sizzle, we do things differently. We help forward-thinking companies pull their teams out of the high-stress office environment and into nature. \n\nWe combine curated scenic hikes with a premium, authentic South African braai experience. The result? Real conversations, broken-down corporate silos, and a massive boost in team morale and retention.\n\nWhy partner with us?\n🌲 Breathtaking outdoor venues\n🥩 Fully catered, premium braai\n📋 100% zero-stress logistics for your HR team\n\nI’ve attached our 2026 Corporate Wellness Packages. Do you have 5 minutes next Thursday to discuss a custom wellness day for [Company Name]?\n\nWarmly,\nAyos\nCo-Founder, Summit & Sizzle\nsummitnsizzle.co.za`
+            },
+            bush: {
+                title: "Bush & Braai",
+                category: "Outdoor Corporate Networking",
+                subtitle: "Hike. Connect. Braai.",
+                icon: "map",
+                theme: {
+                    badgeBg: "bg-emerald-500/10",
+                    badgeText: "text-emerald-400",
+                    badgeBorder: "border-emerald-500/20",
+                    iconInteractionBg: "from-emerald-500 to-teal-500",
+                    iconInteractionShadow: "shadow-emerald-500/20",
+                    iconAdsBg: "from-teal-500 to-cyan-500",
+                    iconAdsShadow: "shadow-teal-500/20",
+                    chartColor: "#10b981" // Emerald
+                },
+                kpis: { budget: "R12,000", ltv: "R60,000", persona: "Corporate Event Planners", channel: "LinkedIn & Organic SEO" },
+                calcConfig: { cpa: 180, closeRate: 0.20, ltvValue: 60000 },
+                chart: { label: "Hike & Braai Bookings", labels: ['M1', 'M2', 'M3', 'M4', 'M5', 'M6'], data: [4, 10, 22, 45, 75, 110] },
+                actionPlan: [
+                    "Publish the 2026 Trail Schedule (Rietvlei, Walter Sisulu, etc.).",
+                    "Develop custom vegetarian/vegan menu options for corporates.",
+                    "Set up automated WhatsApp review requests post-hike.",
+                    "Draft 'Mental Wellness in Nature' thought leadership posts."
+                ],
+                interaction: [
+                    { title: "Break Down Corporate Hierarchy", desc: "Sell the experience of authentic connection. Hiking and braaiing strips away office titles and builds genuine trust among colleagues." },
+                    { title: "Partner with Wellness Officers", desc: "Target Chief Wellness Officers. Frame Bush & Braai as an essential mental health intervention for burned-out departments." },
+                    { title: "Visual Storytelling", desc: "Leverage Instagram to show high-quality images of the 'Classic Feast' and groups conquering high-altitude trails together." }
+                ],
+                ads: [
+                    { title: "Targeted LinkedIn Campaigns", desc: "Run B2B ads targeting Johannesburg-based HR professionals with the hook: 'Sick of boring boardrooms?'" },
+                    { title: "Google Ads for Offsites", desc: "Capture high intent searches like 'corporate outdoor events Gauteng' and 'guided team building hikes'." },
+                    { title: "Retargeting Website Visitors", desc: "Show video ads of the Braai experience to users who viewed the 'Corporate Team Building' page but didn't request a quote." }
+                ],
+                campaigns: [
+                    { name: "LinkedIn HR Leads", spend: "R5,000", cpa: "R450", status: "Active", color: "text-emerald-400" },
+                    { name: "Google Search (Corporate Hikes)", spend: "R4,500", cpa: "R220", status: "Active", color: "text-emerald-400" },
+                    { name: "FB/IG Visual Retargeting", spend: "R2,500", cpa: "R120", status: "Active", color: "text-emerald-400" }
+                ],
+                funnel: [
+                    { stage: "Ad Impressions", count: 22000, color: "bg-emerald-500", width: "100%" },
+                    { stage: "Quote Requests", count: 340, color: "bg-teal-500", width: "55%" },
+                    { stage: "Proposals Sent", count: 85, color: "bg-cyan-500", width: "25%" },
+                    { stage: "Corporate Bookings", count: 18, color: "bg-blue-500", width: "12%" }
+                ],
+                activities: [
+                    { time: "10 min ago", icon: "message-circle", text: "New Corporate Quote Request: 50-person hike at Rietvlei.", color: "text-teal-400", bg: "bg-teal-500/20" },
+                    { time: "1 hour ago", icon: "check-circle", text: "Deposit received for Q3 Executive Leadership Retreat.", color: "text-emerald-400", bg: "bg-emerald-500/20" },
+                    { time: "Yesterday", icon: "users", text: "Added 12 new HR Directors to the email outreach pipeline.", color: "text-blue-400", bg: "bg-blue-500/20" },
+                    { time: "2 Days ago", icon: "camera", text: "Uploaded 'Walter Sisulu Hike' corporate gallery for client sharing.", color: "text-cyan-400", bg: "bg-cyan-500/20" }
+                ],
+                email: `Subject: Taking [Company Name]'s leadership out of the boardroom ⛰️\n\nHi [Name],\n\nWe believe the most important corporate conversations don't happen in a boardroom—they happen on a trail, and around a fire.\n\nAt Bush & Braai, we curate exclusive outdoor networking and team-building experiences for Johannesburg's top corporate teams. By combining physical movement in nature with a traditional South African braai, we strip away office titles and foster genuine, authentic connections among colleagues.\n\nOur 'Hike. Connect. Braai.' experience includes:\n• Guided hikes on premium trails (Rietvlei, Walter Sisulu, etc.)\n• Comprehensive safety & first-aid facilitation\n• A 'Classic Feast' braai with specialized dietary options\n\nWe handle everything from start to finish, allowing your leadership team to simply arrive and unplug.\n\nI’d love to share our upcoming 2026 availability. Are you open to a brief introductory call next week?\n\nBest,\nAyos\nFounder & Client Experience Lead\nbushandbraai.co.za`
+            },
+            emelda: {
+                title: "Emelda Business Solutions",
+                category: "B2B Procurement & PPE",
+                subtitle: "Corporate Supplies, PPE & Supply Chain Partner",
+                icon: "package",
+                theme: {
+                    badgeBg: "bg-purple-500/10",
+                    badgeText: "text-purple-400",
+                    badgeBorder: "border-purple-500/20",
+                    iconInteractionBg: "from-purple-500 to-pink-500",
+                    iconInteractionShadow: "shadow-purple-500/20",
+                    iconAdsBg: "from-pink-500 to-rose-500",
+                    iconAdsShadow: "shadow-pink-500/20",
+                    chartColor: "#a855f7" // Purple
+                },
+                kpis: { budget: "R20,000", ltv: "R400k+", persona: "Procurement Managers", channel: "Direct Tenders & ABM" },
+                calcConfig: { cpa: 1200, closeRate: 0.08, ltvValue: 400000 },
+                chart: { label: "Vendor Onboardings", labels: ['M1', 'M2', 'M3', 'M4', 'M5', 'M6'], data: [1, 2, 4, 7, 12, 19] },
+                actionPlan: [
+                    "Complete Central Supplier Database (CSD) profile optimization.",
+                    "Draft PPE & safety gear corporate capability statement (PDF).",
+                    "Set up an automated B2B vendor onboarding sequence.",
+                    "Identify top 50 corporate targets for direct mail."
+                ],
+                interaction: [
+                    { title: "Dedicated Account Management", desc: "Assign a single point of contact for corporate accounts. Reliability and communication win procurement contracts over slight price differences." },
+                    { title: "Volume Discount Tiering", desc: "Create transparent, volume-based discount models. When pitching to procurement officers, clearly show how consolidating PPE suppliers with Emelda saves them money." },
+                    { title: "Showcase Compliance & Speed", desc: "Build case studies highlighting your turnaround times, PPE compliance standards, and out-of-stock management." }
+                ],
+                ads: [
+                    { title: "LinkedIn ABM for Procurement", desc: "Hyper-target 'Procurement Manager', 'Supply Chain Director', and 'Safety Officer' at mid-to-large enterprises in South Africa." },
+                    { title: "High-Intent Google Ads", desc: "Bid heavily on commercial queries like 'wholesale PPE suppliers Gauteng', 'bulk safety boots', and 'corporate workwear'." },
+                    { title: "Tender Portal Monitoring", desc: "Not an ad, but an essential channel strategy: Invest time daily monitoring government and corporate tender portals." }
+                ],
+                campaigns: [
+                    { name: "LinkedIn Supply Chain ABM", spend: "R12,000", cpa: "R1850", status: "Active", color: "text-emerald-400" },
+                    { name: "Google PPE & Safety Gear", spend: "R8,000", cpa: "R900", status: "Active", color: "text-emerald-400" }
+                ],
+                funnel: [
+                    { stage: "Targeted Outreach", count: 1200, color: "bg-purple-500", width: "100%" },
+                    { stage: "Meetings Booked", count: 85, color: "bg-fuchsia-500", width: "40%" },
+                    { stage: "Vendor Applications", count: 28, color: "bg-pink-500", width: "15%" },
+                    { stage: "Approved Suppliers", count: 6, color: "bg-rose-500", width: "5%" }
+                ],
+                activities: [
+                    { time: "30 min ago", icon: "file-text", text: "Submitted comprehensive PPE tender response for Mining Corp.", color: "text-purple-400", bg: "bg-purple-500/20" },
+                    { time: "4 hours ago", icon: "check-square", text: "Approved as an official vendor on the CSD portal.", color: "text-emerald-400", bg: "bg-emerald-500/20" },
+                    { time: "Yesterday", icon: "truck", text: "Successfully delivered bulk safety boots order to Sandton branch.", color: "text-pink-400", bg: "bg-pink-500/20" },
+                    { time: "3 Days ago", icon: "mail", text: "Initiated ABM email sequence to 50 local Procurement Heads.", color: "text-fuchsia-400", bg: "bg-fuchsia-500/20" }
+                ],
+                email: `Subject: Streamlining PPE & Safety Procurement for [Company Name] 🛡️\n\nHi [Procurement Manager Name],\n\nManaging multiple vendors, chasing delayed deliveries, and worrying about PPE compliance is a massive drain on your operations team's time.\n\nAt Emelda Business Solutions, we give growing enterprises 'Procurement Peace of Mind'. We supply high-quality, fully compliant Personal Protective Equipment (PPE) and corporate safety gear, consolidating your supply chain into one reliable partner.\n\nWhat we guarantee:\n📦 Consistent, bulk stock availability (No backorder excuses)\n✅ 100% compliant safety standards\n💰 Transparent, volume-based discount tiering\n\nI’ve attached our 2026 PPE catalog. If you're currently reviewing your vendor list for the upcoming quarter, I’d love the opportunity to provide a competitive quote.\n\nCan we schedule a brief 5-minute call next Tuesday?\n\nBest regards,\nBusani & Ayos\nDirectors, Emelda Business Solutions\nemeldasolutions.co.za`
+            }
+        };
+
+        // Render Dynamic Portfolios into Sidebar & Mobile Menu
+        function renderPortfolios() {
+            const list = document.getElementById('portfolio-list');
+            const mobileSelect = document.getElementById('mobile-nav');
+
+            let html = '';
+            let mobileHtml = '';
+
+            for (const [id, data] of Object.entries(bizData)) {
+                const isActive = id === currentBizId;
+                const activeClasses = "w-full flex items-center gap-3 px-4 py-3.5 rounded-xl transition-all duration-300 bg-white/5 border border-white/10 shadow-sm relative overflow-hidden group";
+                const inactiveClasses = "w-full flex items-center gap-3 px-4 py-3.5 rounded-xl transition-all duration-300 hover:bg-white/5 text-slate-400 border border-transparent group relative overflow-hidden";
+
+                const iconColor = isActive ? data.theme.badgeText : "text-slate-400 group-hover:" + data.theme.badgeText;
+                // Derive bg color dynamically from text class (e.g. text-blue-400 -> bg-blue-500/20)
+                const colorBase = data.theme.badgeText.split('-')[1]; // e.g. 'blue', 'orange'
+                const bgClass = isActive ? `bg-${colorBase}-500/20 border border-${colorBase}-500/30` : `bg-dark-700 border border-white/5 group-hover:bg-${colorBase}-500/20 group-hover:border-${colorBase}-500/30`;
+                const textClass = isActive ? "text-white" : "group-hover:text-white";
+
+                html += `
+                    <button onclick="switchBusiness('${id}')" class="${isActive ? activeClasses : inactiveClasses}">
+                        <div class="absolute inset-0 bg-gradient-to-r from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                        <div class="w-8 h-8 rounded-lg ${bgClass} flex items-center justify-center shrink-0 transition-colors">
+                            <i data-lucide="${data.icon || 'briefcase'}" class="w-4 h-4 ${iconColor} transition-colors relative z-10"></i>
+                        </div>
+                        <div class="text-left">
+                            <span class="block font-bold text-sm ${textClass} transition-colors relative z-10 truncate w-40">${data.title}</span>
+                            <span class="block text-[10px] text-slate-500 mt-0.5 relative z-10 truncate w-40">${data.category}</span>
+                        </div>
+                    </button>
+                `;
+
+                mobileHtml += `<option value="${id}" ${isActive ? 'selected' : ''}>${data.title}</option>`;
+            }
+
+            list.innerHTML = html;
+            mobileSelect.innerHTML = mobileHtml;
+            lucide.createIcons();
+        }
+
+        // Add Project Logic
+        function openAddProjectModal() {
+            const modal = document.getElementById('add-project-modal');
+            const content = document.getElementById('add-project-content');
+            modal.classList.remove('hidden'); void modal.offsetWidth;
+            modal.classList.remove('opacity-0'); modal.classList.add('opacity-100');
+            content.classList.remove('scale-95'); content.classList.add('scale-100');
+        }
+
+        function closeAddProjectModal() {
+            const modal = document.getElementById('add-project-modal');
+            const content = document.getElementById('add-project-content');
+            modal.classList.remove('opacity-100'); modal.classList.add('opacity-0');
+            content.classList.remove('scale-100'); content.classList.add('scale-95');
+            setTimeout(() => { modal.classList.add('hidden'); }, 300);
+        }
+
+        function saveNewProject(e) {
+            e.preventDefault();
+            const name = document.getElementById('new-proj-name').value;
+            const category = document.getElementById('new-proj-cat').value;
+            const id = 'proj_' + Math.random().toString(36).substr(2, 9); // unique id
+
+            // Cycle through dynamic themes
+            const themes = [
+                { badgeBg: "bg-emerald-500/10", badgeText: "text-emerald-400", badgeBorder: "border-emerald-500/20", iconInteractionBg: "from-emerald-500 to-teal-500", iconInteractionShadow: "shadow-emerald-500/20", iconAdsBg: "from-teal-500 to-cyan-500", iconAdsShadow: "shadow-teal-500/20", chartColor: "#10b981" },
+                { badgeBg: "bg-purple-500/10", badgeText: "text-purple-400", badgeBorder: "border-purple-500/20", iconInteractionBg: "from-purple-500 to-fuchsia-500", iconInteractionShadow: "shadow-purple-500/20", iconAdsBg: "from-fuchsia-500 to-pink-500", iconAdsShadow: "shadow-fuchsia-500/20", chartColor: "#a855f7" }
+            ];
+            const selectedTheme = themes[Object.keys(bizData).length % themes.length];
+
+            // Add to state
+            bizData[id] = {
+                title: name,
+                category: category,
+                subtitle: "Newly Added Growth Portfolio",
+                icon: "briefcase",
+                theme: selectedTheme,
+                kpis: { budget: "R0", ltv: "R0", persona: "Needs Definition", channel: "Pending Setup" },
+                calcConfig: { cpa: 100, closeRate: 0.1, ltvValue: 10000 },
+                chart: { label: "Projected Traffic", labels: ['M1', 'M2', 'M3', 'M4', 'M5', 'M6'], data: [0, 5, 12, 18, 30, 45] },
+                actionPlan: [
+                    "Define core target audience and personas.",
+                    "Allocate initial marketing budget.",
+                    "Draft email outreach templates.",
+                    "Setup tracking pixels on website."
+                ],
+                interaction: [
+                    { title: "Define Interaction Strategy", desc: "Map out how you will connect with prospects (e.g. LinkedIn, Networking, Content)." }
+                ],
+                ads: [
+                    { title: "Select Acquisition Channels", desc: "Choose between Google Ads, Meta Ads, LinkedIn or SEO." }
+                ],
+                campaigns: [
+                    { name: "Placeholder Campaign", spend: "R0", cpa: "R0", status: "Draft", color: "text-slate-400" }
+                ],
+                funnel: [
+                    { stage: "Traffic", count: 0, color: "bg-slate-500", width: "10%" }
+                ],
+                activities: [
+                    { time: "Just now", icon: "plus-circle", text: `Portfolio for ${name} was created.`, color: "text-emerald-400", bg: "bg-emerald-500/20" }
+                ],
+                email: `Subject: Introduction to ${name}\n\nHi [Name],\n\nWe are currently setting up our outreach strategies.\n\nBest,\nBusani & Ayos`
+            };
+
+            // Cleanup modal & switch to new project
+            document.getElementById('new-proj-name').value = '';
+            document.getElementById('new-proj-cat').value = '';
+            closeAddProjectModal();
+
+            switchBusiness(id);
+        }
+
+        // Initialize Icons
+        lucide.createIcons();
+
+        // Checkbox persistence using LocalStorage
+        function renderChecklist(container, items, bizId) {
+            container.innerHTML = items.map((item, i) => {
+                const storageKey = `task-${bizId}-${i}`;
+                const isChecked = localStorage.getItem(storageKey) === 'true' ? 'checked' : '';
+
+                return `
+                <label class="flex items-start gap-3 p-3 rounded-xl bg-dark-800/50 border border-white/5 cursor-pointer hover:bg-dark-800 transition-colors group">
+                    <div class="relative flex items-center justify-center mt-0.5">
+                        <input type="checkbox" onchange="toggleTask('${storageKey}', this.checked)" class="task-checkbox peer appearance-none w-5 h-5 border-2 border-slate-600 rounded checked:bg-emerald-500 checked:border-emerald-500 transition-all" ${isChecked}>
+                        <i data-lucide="check" class="absolute w-3 h-3 text-white opacity-0 peer-checked:opacity-100 pointer-events-none"></i>
+                    </div>
+                    <div class="text-sm font-medium text-slate-300 group-hover:text-white transition-colors">${item}</div>
+                </label>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function toggleTask(key, isChecked) {
+            localStorage.setItem(key, isChecked);
+        }
+
+        function renderStandardList(container, items) {
+            container.innerHTML = items.map(item => `
+                <li class="flex items-start gap-4 group">
+                    <div class="mt-1.5 w-2 h-2 rounded-full bg-slate-600 group-hover:bg-white transition-colors shrink-0 shadow-[0_0_8px_rgba(255,255,255,0.5)] opacity-50 group-hover:opacity-100"></div>
+                    <div>
+                        <h4 class="text-base font-bold text-white mb-1.5 group-hover:text-blue-200 transition-colors">${item.title}</h4>
+                        <p class="text-sm text-slate-400 leading-relaxed">${item.desc}</p>
+                    </div>
+                </li>
+            `).join('');
+        }
+
+        function initChart(chartData, color) {
+            const ctx = document.getElementById('growthChart').getContext('2d');
+            if (growthChartInstance) growthChartInstance.destroy();
+
+            let gradient = ctx.createLinearGradient(0, 0, 0, 300);
+            gradient.addColorStop(0, `${color}80`);
+            gradient.addColorStop(1, `${color}00`);
+
+            growthChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: chartData.labels,
+                    datasets: [{
+                        label: chartData.label,
+                        data: chartData.data,
+                        borderColor: color,
+                        backgroundColor: gradient,
+                        borderWidth: 3,
+                        pointBackgroundColor: '#0b0f19',
+                        pointBorderColor: color,
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { grid: { color: 'rgba(255, 255, 255, 0.05)', drawBorder: false }, ticks: { color: '#64748b' } },
+                        x: { grid: { display: false }, ticks: { color: '#64748b' } }
+                    }
+                }
+            });
+        }
+
+        // ROI Simulator Logic
+        function calculateROI() {
+            const data = bizData[currentBizId].calcConfig;
+            const slider = document.getElementById('sim-slider');
+            const spend = parseInt(slider.value);
+
+            document.getElementById('sim-spend-display').textContent = formatter.format(spend);
+
+            const estLeads = Math.floor(spend / data.cpa);
+            const estClients = Math.floor(estLeads * data.closeRate);
+            const roi = estClients * data.ltvValue;
+
+            document.getElementById('sim-leads').textContent = estLeads;
+            document.getElementById('sim-clients').textContent = estClients;
+            document.getElementById('sim-roi').textContent = formatter.format(roi);
+        }
+
+        // Tab Switching Logic
+        function switchTab(tabId) {
+            // Update Tab Buttons
+            ['overview', 'analytics', 'crm'].forEach(id => {
+                const btn = document.getElementById(`tab-btn-${id}`);
+                const content = document.getElementById(`tab-${id}`);
+                if (id === tabId) {
+                    btn.classList.replace('text-slate-400', 'text-white');
+                    btn.classList.add('bg-white/5');
+                    btn.classList.remove('hover:bg-white/5', 'hover:text-white');
+                    content.classList.add('active');
+                } else {
+                    btn.classList.replace('text-white', 'text-slate-400');
+                    btn.classList.remove('bg-white/5');
+                    btn.classList.add('hover:bg-white/5', 'hover:text-white');
+                    content.classList.remove('active');
+                }
+            });
+        }
+
+        function switchBusiness(bizId) {
+            currentBizId = bizId;
+            const data = bizData[bizId];
+
+            // Re-trigger animations
+            const sections = document.querySelectorAll('.fade-in');
+            sections.forEach(el => {
+                el.style.animation = 'none';
+                el.offsetHeight;
+                el.style.animation = null;
+            });
+
+            // Update UI List (which handles active classes correctly now)
+            renderPortfolios();
+
+            document.getElementById('breadcrumb-title').textContent = data.title;
+
+            // Header & KPIs
+            document.getElementById('biz-category').textContent = data.category;
+            document.getElementById('biz-category').className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest mb-3 ${data.theme.badgeBg} ${data.theme.badgeText} ${data.theme.badgeBorder}`;
+            document.getElementById('biz-title').textContent = data.title;
+            document.getElementById('biz-subtitle').textContent = data.subtitle;
+            document.getElementById('kpi-budget').textContent = data.kpis.budget;
+            document.getElementById('kpi-ltv').textContent = data.kpis.ltv;
+            document.getElementById('kpi-persona').textContent = data.kpis.persona;
+            document.getElementById('kpi-channel').textContent = data.kpis.channel;
+
+            // Overview Tab Data
+            document.getElementById('chart-subtitle').textContent = data.chart.label;
+            initChart(data.chart, data.theme.chartColor);
+            renderChecklist(document.getElementById('action-plan'), data.actionPlan, bizId);
+            renderStandardList(document.getElementById('strategy-interaction'), data.interaction);
+            renderStandardList(document.getElementById('strategy-ads'), data.ads);
+            document.getElementById('email-template').value = data.email;
+
+            document.getElementById('icon-interaction').className = `p-2.5 rounded-xl bg-gradient-to-br ${data.theme.iconInteractionBg} shadow-lg ${data.theme.iconInteractionShadow}`;
+            document.getElementById('icon-ads').className = `p-2.5 rounded-xl bg-gradient-to-br ${data.theme.iconAdsBg} shadow-lg ${data.theme.iconAdsShadow}`;
+
+            // Analytics Tab Data (Campaigns)
+            renderCampaigns(data.campaigns);
+            calculateROI(); // Reset slider calc
+
+            // CRM Tab Data (Funnel & Feed)
+            renderFunnel(data.funnel);
+            renderActivities(data.activities);
+
+            lucide.createIcons();
+        }
+
+        function renderFunnel(funnel) {
+            document.getElementById('funnel-container').innerHTML = funnel.map(f => `
+                <div>
+                    <div class="flex justify-between text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">
+                        <span>${f.stage}</span><span>${f.count}</span>
+                    </div>
+                    <div class="w-full bg-dark-800 rounded-r-lg h-8 border-l border-white/5">
+                        <div class="${f.color} h-8 rounded-r-lg flex items-center px-3 shadow-lg shadow-black/20" style="width: ${f.width};"></div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderActivities(activities) {
+            document.getElementById('activity-feed').innerHTML = activities.map(a => `
+                <div class="relative flex items-start justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
+                    <div class="flex items-center justify-center w-10 h-10 rounded-full border-4 border-dark-900 ${a.bg} ${a.color} shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10">
+                        <i data-lucide="${a.icon}" class="w-4 h-4"></i>
+                    </div>
+                    <div class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] glass-panel p-4 rounded-xl shadow-lg border border-white/5">
+                        <div class="flex items-center justify-between mb-1">
+                            <time class="text-xs font-bold text-slate-500 uppercase tracking-wider">${a.time}</time>
+                        </div>
+                        <div class="text-sm font-medium text-slate-200 leading-relaxed">${a.text}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderCampaigns(campaigns) {
+            document.getElementById('campaign-table-body').innerHTML = campaigns.map(c => `
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="py-4 font-medium text-white">${c.name}</td>
+                    <td class="py-4 text-slate-300">${c.spend}</td>
+                    <td class="py-4 text-slate-300">${c.cpa}</td>
+                    <td class="py-4"><span class="flex items-center gap-1.5 text-xs font-bold ${c.color}"><span class="w-1.5 h-1.5 rounded-full bg-current"></span>${c.status}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        function updateEmailTemplate(val) {
+            bizData[currentBizId].email = val;
+        }
+
+        function copyEmail() {
+            const copyText = document.getElementById("email-template");
+            const btn = document.getElementById("copy-text");
+            copyText.select();
+            navigator.clipboard.writeText(copyText.value).then(() => {
+                btn.textContent = "Copied!";
+                setTimeout(() => btn.textContent = "Copy to Clipboard", 2000);
+            });
+        }
+
+        // Modal Logic
+        function launchCampaign() {
+            const modal = document.getElementById('launch-modal');
+            const progress = document.getElementById('launch-progress');
+            document.getElementById('launch-progress').style.width = '0%';
+            document.getElementById('launch-close-btn').classList.add('hidden');
+            document.getElementById('launch-title').textContent = 'Initiating Sequence...';
+            document.getElementById('launch-status').textContent = 'Preparing data...';
+
+            modal.classList.remove('hidden'); void modal.offsetWidth;
+            modal.classList.remove('opacity-0'); modal.classList.add('opacity-100');
+            document.getElementById('launch-modal-content').classList.remove('scale-95');
+            document.getElementById('launch-modal-content').classList.add('scale-100');
+
+            setTimeout(() => { progress.style.width = '33%'; document.getElementById('launch-status').textContent = 'Syncing persona limits...'; }, 800);
+            setTimeout(() => { progress.style.width = '66%'; document.getElementById('launch-status').textContent = 'Distributing ad budget...'; }, 1800);
+            setTimeout(() => {
+                progress.style.width = '100%';
+                document.getElementById('launch-title').textContent = 'Campaign Live! 🚀';
+                document.getElementById('launch-status').textContent = 'Monitoring incoming leads.';
+                document.getElementById('launch-close-btn').classList.remove('hidden');
+            }, 2800);
+        }
+
+        function closeLaunchModal() {
+            const modal = document.getElementById('launch-modal');
+            modal.classList.remove('opacity-100'); modal.classList.add('opacity-0');
+            document.getElementById('launch-modal-content').classList.add('scale-95');
+            setTimeout(() => modal.classList.add('hidden'), 300);
+        }
+
+        // Generic Add Item Modal Logic
+        function openAddItemModal(type) {
+            document.getElementById('add-item-type').value = type;
+            const titleCont = document.getElementById('add-item-title-container');
+            const descCont = document.getElementById('add-item-desc-container');
+            const spendCont = document.getElementById('add-item-spend-container');
+            const cpaCont = document.getElementById('add-item-cpa-container');
+            const titleLabel = document.getElementById('add-item-title-label');
+            const modalTitle = document.getElementById('add-item-modal-title');
+
+            // Hide extra fields & remove required constraints
+            descCont.classList.add('hidden');
+            spendCont.classList.add('hidden');
+            cpaCont.classList.add('hidden');
+            document.getElementById('add-item-desc').removeAttribute('required');
+            document.getElementById('add-item-spend').removeAttribute('required');
+            document.getElementById('add-item-cpa').removeAttribute('required');
+
+            // Configure modal based on context
+            if (type === 'actionPlan') {
+                modalTitle.textContent = 'Add Action Item';
+                titleLabel.textContent = 'Task Description';
+                document.getElementById('add-item-title').placeholder = 'e.g., Update pricing sheet...';
+            } else if (type === 'interaction' || type === 'ads') {
+                modalTitle.textContent = type === 'interaction' ? 'Add Interaction Strategy' : 'Add Ad Strategy';
+                titleLabel.textContent = 'Strategy Title';
+                document.getElementById('add-item-title').placeholder = 'e.g., LinkedIn Direct Outreach';
+                descCont.classList.remove('hidden');
+                document.getElementById('add-item-desc').setAttribute('required', 'true');
+                document.getElementById('add-item-desc').placeholder = 'Describe how you will execute this strategy...';
+            } else if (type === 'campaigns') {
+                modalTitle.textContent = 'Add Ad Campaign';
+                titleLabel.textContent = 'Campaign Name';
+                document.getElementById('add-item-title').placeholder = 'e.g., Retargeting Q3';
+                spendCont.classList.remove('hidden');
+                cpaCont.classList.remove('hidden');
+                document.getElementById('add-item-spend').setAttribute('required', 'true');
+                document.getElementById('add-item-cpa').setAttribute('required', 'true');
+            } else if (type === 'activity') {
+                modalTitle.textContent = 'Log CRM Activity';
+                titleLabel.textContent = 'Event Description';
+                document.getElementById('add-item-title').placeholder = 'e.g., Closed deal: Retainer with Acme Corp';
+            }
+
+            const modal = document.getElementById('add-item-modal');
+            const content = document.getElementById('add-item-content');
+            modal.classList.remove('hidden'); void modal.offsetWidth;
+            modal.classList.remove('opacity-0'); modal.classList.add('opacity-100');
+            content.classList.remove('scale-95'); content.classList.add('scale-100');
+        }
+
+        function closeAddItemModal() {
+            const modal = document.getElementById('add-item-modal');
+            const content = document.getElementById('add-item-content');
+            modal.classList.remove('opacity-100'); modal.classList.add('opacity-0');
+            content.classList.remove('scale-100'); content.classList.add('scale-95');
+            setTimeout(() => { modal.classList.add('hidden'); }, 300);
+            document.getElementById('add-item-form').reset();
+        }
+
+        function saveNewItem(e) {
+            e.preventDefault();
+            const type = document.getElementById('add-item-type').value;
+            const title = document.getElementById('add-item-title').value;
+            const desc = document.getElementById('add-item-desc').value;
+            const spend = document.getElementById('add-item-spend').value;
+            const cpa = document.getElementById('add-item-cpa').value;
+
+            if (type === 'actionPlan') {
+                bizData[currentBizId].actionPlan.push(title);
+                renderChecklist(document.getElementById('action-plan'), bizData[currentBizId].actionPlan, currentBizId);
+            } else if (type === 'interaction') {
+                bizData[currentBizId].interaction.push({ title, desc });
+                renderStandardList(document.getElementById('strategy-interaction'), bizData[currentBizId].interaction);
+            } else if (type === 'ads') {
+                bizData[currentBizId].ads.push({ title, desc });
+                renderStandardList(document.getElementById('strategy-ads'), bizData[currentBizId].ads);
+            } else if (type === 'campaigns') {
+                bizData[currentBizId].campaigns.push({
+                    name: title,
+                    spend: spend,
+                    cpa: cpa,
+                    status: "Draft",
+                    color: "text-slate-400"
+                });
+                renderCampaigns(bizData[currentBizId].campaigns);
+            } else if (type === 'activity') {
+                bizData[currentBizId].activities.unshift({
+                    time: "Just now",
+                    icon: "check-circle",
+                    text: title,
+                    color: "text-emerald-400",
+                    bg: "bg-emerald-500/20"
+                });
+                renderActivities(bizData[currentBizId].activities);
+
+                // Automatically increment the "Closed Deals" funnel metric
+                if (bizData[currentBizId].funnel.length >= 4) {
+                    bizData[currentBizId].funnel[3].count += 1;
+                    renderFunnel(bizData[currentBizId].funnel);
+                }
+            }
+
+            closeAddItemModal();
+            lucide.createIcons(); // ensure newly injected icons render
+        }
+
+        // Init
+        window.onload = () => switchBusiness('dube');
+    </script>
+</body>
+</html>
